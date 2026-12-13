@@ -391,6 +391,8 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		"kubestash.dev/apimachinery/apis/storage/v1alpha1.MedusaStats":                   schema_apimachinery_apis_storage_v1alpha1_MedusaStats(ref),
 		"kubestash.dev/apimachinery/apis/storage/v1alpha1.MilvusStats":                   schema_apimachinery_apis_storage_v1alpha1_MilvusStats(ref),
 		"kubestash.dev/apimachinery/apis/storage/v1alpha1.Neo4jStats":                    schema_apimachinery_apis_storage_v1alpha1_Neo4jStats(ref),
+		"kubestash.dev/apimachinery/apis/storage/v1alpha1.OracleChainStats":              schema_apimachinery_apis_storage_v1alpha1_OracleChainStats(ref),
+		"kubestash.dev/apimachinery/apis/storage/v1alpha1.OracleIncarnation":             schema_apimachinery_apis_storage_v1alpha1_OracleIncarnation(ref),
 		"kubestash.dev/apimachinery/apis/storage/v1alpha1.OracleStats":                   schema_apimachinery_apis_storage_v1alpha1_OracleStats(ref),
 		"kubestash.dev/apimachinery/apis/storage/v1alpha1.Repository":                    schema_apimachinery_apis_storage_v1alpha1_Repository(ref),
 		"kubestash.dev/apimachinery/apis/storage/v1alpha1.RepositoryInfo":                schema_apimachinery_apis_storage_v1alpha1_RepositoryInfo(ref),
@@ -21070,6 +21072,125 @@ func schema_apimachinery_apis_storage_v1alpha1_Neo4jStats(ref common.ReferenceCa
 	}
 }
 
+func schema_apimachinery_apis_storage_v1alpha1_OracleChainStats(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "OracleChainStats specifies the LEVEL 1 backups and archived log backups chained to a LEVEL 0 backup of the \"OracleBackup\" driver.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"untilSCN": {
+						SchemaProps: spec.SchemaProps{
+							Description: "UntilSCN represents the recovery boundary of the newest LEVEL 1 backup",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"controlFileHandle": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ControlFileHandle represents the media handle of the chain's newest control file piece",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"controlFileTag": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ControlFileTag represents the RMAN tag of the piece ControlFileHandle points at",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"spfileHandle": {
+						SchemaProps: spec.SchemaProps{
+							Description: "SPFileHandle represents the media handle of the chain's newest SPFILE piece",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"logUntilSCN": {
+						SchemaProps: spec.SchemaProps{
+							Description: "LogUntilSCN represents the newest SCN the backed up archived logs reach without a gap",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"logUntilTime": {
+						SchemaProps: spec.SchemaProps{
+							Description: "LogUntilTime represents the newest UTC time (RFC 3339) the backed up archived logs reach without a gap",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"closedBy": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ClosedBy represents the name of the Snapshot of the next LEVEL 0 backup, which closed this chain. A closed chain receives no more backups.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"incarnations": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Incarnations represents the database incarnations the chain continued into after the one of its LEVEL 0 backup, oldest first. A DataGuard failover opens a new incarnation; the chain follows it when the new incarnation branches off after everything the chain holds.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Default: map[string]interface{}{},
+										Ref:     ref("kubestash.dev/apimachinery/apis/storage/v1alpha1.OracleIncarnation"),
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			"kubestash.dev/apimachinery/apis/storage/v1alpha1.OracleIncarnation"},
+	}
+}
+
+func schema_apimachinery_apis_storage_v1alpha1_OracleIncarnation(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "OracleIncarnation specifies a database incarnation an Oracle backup chain continued into.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"incarnation": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Incarnation represents the incarnation number in the database's control file",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"resetlogsSCN": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ResetlogsSCN represents the SCN the incarnation starts at",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"resetlogsTime": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ResetlogsTime represents the UTC time (RFC 3339) the incarnation started at",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"branchTime": {
+						SchemaProps: spec.SchemaProps{
+							Description: "BranchTime represents the UTC time (RFC 3339) the parent incarnation's redo ends at ResetlogsSCN",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+				},
+			},
+		},
+	}
+}
+
 func schema_apimachinery_apis_storage_v1alpha1_OracleStats(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
@@ -21112,9 +21233,52 @@ func schema_apimachinery_apis_storage_v1alpha1_OracleStats(ref common.ReferenceC
 							Format:      "",
 						},
 					},
+					"backupStrategy": {
+						SchemaProps: spec.SchemaProps{
+							Description: "BackupStrategy represents how the backup was taken. \"incremental\" marks a LEVEL 0 backup that LEVEL 1 backups and archived log backups are chained to.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"controlFileHandle": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ControlFileHandle represents the media handle of the backup's own control file piece",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"spfileHandle": {
+						SchemaProps: spec.SchemaProps{
+							Description: "SPFileHandle represents the media handle of the backup's own SPFILE piece",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"untilTime": {
+						SchemaProps: spec.SchemaProps{
+							Description: "UntilTime represents the earliest UTC time (RFC 3339) a point-in-time restore of this backup can target",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"dbUTCOffset": {
+						SchemaProps: spec.SchemaProps{
+							Description: "DBUTCOffset represents the offset (+HH:MM) of the database clock from UTC",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"chain": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Chain represents the LEVEL 1 backups and archived log backups chained to this backup",
+							Ref:         ref("kubestash.dev/apimachinery/apis/storage/v1alpha1.OracleChainStats"),
+						},
+					},
 				},
 			},
 		},
+		Dependencies: []string{
+			"kubestash.dev/apimachinery/apis/storage/v1alpha1.OracleChainStats"},
 	}
 }
 
