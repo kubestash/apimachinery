@@ -124,6 +124,20 @@ type MSSQLServerQuery struct {
 	RowCount *MatchExpression `json:"rowCount,omitempty"`
 }
 
+// ClickHouseQuery specifies query for ClickHouse database
+type ClickHouseQuery struct {
+	// Database refers to the database name being checked for existence
+	Database string `json:"database,omitempty"`
+
+	// Table refers to the table name being checked for existence in specified Database
+	// +optional
+	Table string `json:"table,omitempty"`
+
+	// RowCount represents the number of row to be checked in the specified Table
+	// +optional
+	RowCount *MatchExpression `json:"rowCount,omitempty"`
+}
+
 type MatchExpression struct {
 	// Operator represents the operation that will be done on the given Value
 	Operator Operator `json:"operator,omitempty"`
