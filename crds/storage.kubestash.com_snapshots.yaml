@@ -138,6 +138,8 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        lastIncrementalBackup:
+                          type: string
                         lastLogRetentionStats:
                           items:
                             properties:

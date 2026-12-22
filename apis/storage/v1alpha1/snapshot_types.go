@@ -266,6 +266,9 @@ type LogStats struct {
 	// Lsn for PostgreSQL only
 	// +optional
 	Lsn *string `json:"lsn,omitempty"`
+	// LastIncrementalBackup for ClickHouse only
+	// +optional
+	LastIncrementalBackup *string `json:"lastIncrementalBackup,omitempty"`
 
 	TotalFailedCount int64 `json:"totalFailedCount,omitempty"`
 	LastFailedStats  []Log `json:"lastFailedStats,omitempty"`
