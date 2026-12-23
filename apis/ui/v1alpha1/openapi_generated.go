@@ -23290,6 +23290,12 @@ func schema_apimachinery_apis_ui_v1alpha1_PITROverview(ref common.ReferenceCallb
 							Format:  "",
 						},
 					},
+					"status": {
+						SchemaProps: spec.SchemaProps{
+							Type:   []string{"string"},
+							Format: "",
+						},
+					},
 					"window": {
 						SchemaProps: spec.SchemaProps{
 							Ref: ref("kubestash.dev/apimachinery/apis/ui/v1alpha1.TimeRange"),
