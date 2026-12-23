@@ -43,7 +43,7 @@ const (
 	BackupMethodContinuousLog  BackupMethod = "ContinuousLog"
 )
 
-// +kubebuilder:validation:Enum=Healthy;Paused;NotReady;StorageUnreachable;LastBackupFailed;NoBackupYet;Unprotected
+// +kubebuilder:validation:Enum=Healthy;Paused;NotReady;StorageUnreachable;LastBackupFailed;LogBackupFailed;NoBackupYet;Unprotected
 type BackupHealth string
 
 const (
@@ -52,7 +52,9 @@ const (
 	BackupHealthNotReady           BackupHealth = "NotReady"
 	BackupHealthStorageUnreachable BackupHealth = "StorageUnreachable"
 	BackupHealthLastBackupFailed   BackupHealth = "LastBackupFailed"
-	BackupHealthNoBackupYet        BackupHealth = "NoBackupYet"
+	// BackupHealthLogBackupFailed means the continuous-log archive is Failing or Stopped.
+	BackupHealthLogBackupFailed BackupHealth = "LogBackupFailed"
+	BackupHealthNoBackupYet     BackupHealth = "NoBackupYet"
 	// BackupHealthUnprotected is reported only for databases that no BackupConfiguration targets.
 	BackupHealthUnprotected BackupHealth = "Unprotected"
 )
@@ -219,12 +221,27 @@ type RetentionSummary struct {
 	FailedLast *int32 `json:"failedLast,omitempty"`
 }
 
+// +kubebuilder:validation:Enum=Archiving;Failing;Stopped;NotStarted
+type LogBackupStatus string
+
+const (
+	LogBackupStatusArchiving LogBackupStatus = "Archiving"
+	// LogBackupStatusFailing means the newest failed log push is later than the newest succeeded one.
+	LogBackupStatusFailing LogBackupStatus = "Failing"
+	// LogBackupStatusStopped means the archiver is not running although it is not paused.
+	LogBackupStatusStopped LogBackupStatus = "Stopped"
+	// LogBackupStatusNotStarted means no log push has been recorded yet.
+	LogBackupStatusNotStarted LogBackupStatus = "NotStarted"
+)
+
 // PITROverview describes the continuous-log archive of a KubeDB archiver backup.
 type PITROverview struct {
 	Repository string `json:"repository"`
 	// Snapshot is the IncrementalBackup Snapshot whose log component carries the log statistics.
 	Snapshot  string `json:"snapshot"`
 	Component string `json:"component"`
+	// +optional
+	Status LogBackupStatus `json:"status,omitempty"`
 	// +optional
 	Window *TimeRange `json:"window,omitempty"`
 	// +optional
