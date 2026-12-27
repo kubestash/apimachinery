@@ -271,6 +271,33 @@ func TestFindAppropriateAddonVersion(t *testing.T) {
 			},
 			want: "17.9-percona",
 		},
+		{
+			name: "pg-17.10-percona-backup",
+			args: args{
+				addonVersions: []string{"12.17", "14.10", "16.1", "17.2"},
+				dbVersion:     "17.10-percona",
+				funcName:      "postgres-backup",
+			},
+			want: "17.10-percona",
+		},
+		{
+			name: "pg-17.10-percona-restore",
+			args: args{
+				addonVersions: []string{"12.17", "14.10", "16.1", "17.2"},
+				dbVersion:     "17.10-percona",
+				funcName:      "postgres-restore",
+			},
+			want: "17.10-percona",
+		},
+		{
+			name: "pg-17.10-percona-physical-restore",
+			args: args{
+				addonVersions: []string{"16.4", "17.2", "18.2"},
+				dbVersion:     "17.10-percona",
+				funcName:      "postgres-physical-backup-restore",
+			},
+			want: "17.10-percona",
+		},
 		// No Addons
 		{
 			name: "no-addons",
