@@ -537,9 +537,9 @@ func (b *Blob) getAzureClient() (*container.Client, error) {
 	containerName := b.backupStorage.Spec.Storage.Azure.Container
 	accountURL := fmt.Sprintf("https://%s.blob.core.windows.net", storageAccountName)
 
-	// WorkloadIdentityCredentialOptions.EnableAzureProxy was removed in azidentity v1.14.0 (stable);
-	// it returns in v1.15.0-beta.1.
-	cred, err := azidentity.NewWorkloadIdentityCredential(nil)
+	cred, err := azidentity.NewWorkloadIdentityCredential(&azidentity.WorkloadIdentityCredentialOptions{
+		EnableAzureProxy: true,
+	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create workload identity credential: %w", err)
 	}
