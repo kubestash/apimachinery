@@ -45,7 +45,8 @@ var hardCodedMap = map[struct{ dbVersionRegex, funcNameRegex string }]string{
 	// RAW dbVersion (before extractDBVersion strips the suffix), and the resolved
 	// value is used only as the ${DB_VERSION} image-tag substitution, so
 	// "17.9-percona" is intentionally kept OUT of every Function's availableVersions.
-	{`^17\.9-percona$`, "postgres-.*(backup|restore)"}: "17.9-percona",
+	{`^17\.9-percona$`, "postgres-.*(backup|restore)"}:  "17.9-percona",
+	{`^17\.10-percona$`, "postgres-.*(backup|restore)"}: "17.10-percona",
 }
 
 func foundInHardCodedMap(funcName, dbVersion string) (bool, string) {
