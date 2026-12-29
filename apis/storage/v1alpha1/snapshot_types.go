@@ -266,6 +266,9 @@ type LogStats struct {
 	// Lsn for PostgreSQL only
 	// +optional
 	Lsn *string `json:"lsn,omitempty"`
+	// LastIncrementalBackup for ClickHouse only
+	// +optional
+	LastIncrementalBackup *string `json:"lastIncrementalBackup,omitempty"`
 
 	TotalFailedCount int64 `json:"totalFailedCount,omitempty"`
 	LastFailedStats  []Log `json:"lastFailedStats,omitempty"`
@@ -498,6 +501,87 @@ type OracleStats struct {
 
 	// Incarnation represents the database incarnation the backup was taken in
 	Incarnation string `json:"incarnation,omitempty"`
+
+	// BackupStrategy represents how the backup was taken. "incremental" marks a LEVEL 0
+	// backup that LEVEL 1 backups and archived log backups are chained to.
+	// +optional
+	BackupStrategy string `json:"backupStrategy,omitempty"`
+
+	// ControlFileHandle represents the media handle of the backup's own control file piece
+	// +optional
+	ControlFileHandle string `json:"controlFileHandle,omitempty"`
+
+	// SPFileHandle represents the media handle of the backup's own SPFILE piece
+	// +optional
+	SPFileHandle string `json:"spfileHandle,omitempty"`
+
+	// UntilTime represents the earliest UTC time (RFC 3339) a point-in-time restore of this backup can target
+	// +optional
+	UntilTime string `json:"untilTime,omitempty"`
+
+	// DBUTCOffset represents the offset (+HH:MM) of the database clock from UTC
+	// +optional
+	DBUTCOffset string `json:"dbUTCOffset,omitempty"`
+
+	// Chain represents the LEVEL 1 backups and archived log backups chained to this backup
+	// +optional
+	Chain *OracleChainStats `json:"chain,omitempty"`
+}
+
+// OracleChainStats specifies the LEVEL 1 backups and archived log backups
+// chained to a LEVEL 0 backup of the "OracleBackup" driver.
+type OracleChainStats struct {
+	// UntilSCN represents the recovery boundary of the newest LEVEL 1 backup
+	// +optional
+	UntilSCN string `json:"untilSCN,omitempty"`
+
+	// ControlFileHandle represents the media handle of the chain's newest control file piece
+	// +optional
+	ControlFileHandle string `json:"controlFileHandle,omitempty"`
+
+	// ControlFileTag represents the RMAN tag of the piece ControlFileHandle points at
+	// +optional
+	ControlFileTag string `json:"controlFileTag,omitempty"`
+
+	// SPFileHandle represents the media handle of the chain's newest SPFILE piece
+	// +optional
+	SPFileHandle string `json:"spfileHandle,omitempty"`
+
+	// LogUntilSCN represents the newest SCN the backed up archived logs reach without a gap
+	// +optional
+	LogUntilSCN string `json:"logUntilSCN,omitempty"`
+
+	// LogUntilTime represents the newest UTC time (RFC 3339) the backed up archived logs reach without a gap
+	// +optional
+	LogUntilTime string `json:"logUntilTime,omitempty"`
+
+	// ClosedBy represents the name of the Snapshot of the next LEVEL 0 backup, which closed this chain.
+	// A closed chain receives no more backups.
+	// +optional
+	ClosedBy string `json:"closedBy,omitempty"`
+
+	// Incarnations represents the database incarnations the chain continued into after the one
+	// of its LEVEL 0 backup, oldest first. A DataGuard failover opens a new incarnation; the chain
+	// follows it when the new incarnation branches off after everything the chain holds.
+	// +optional
+	Incarnations []OracleIncarnation `json:"incarnations,omitempty"`
+}
+
+// OracleIncarnation specifies a database incarnation an Oracle backup chain continued into.
+type OracleIncarnation struct {
+	// Incarnation represents the incarnation number in the database's control file
+	Incarnation string `json:"incarnation,omitempty"`
+
+	// ResetlogsSCN represents the SCN the incarnation starts at
+	ResetlogsSCN string `json:"resetlogsSCN,omitempty"`
+
+	// ResetlogsTime represents the UTC time (RFC 3339) the incarnation started at
+	// +optional
+	ResetlogsTime string `json:"resetlogsTime,omitempty"`
+
+	// BranchTime represents the UTC time (RFC 3339) the parent incarnation's redo ends at ResetlogsSCN
+	// +optional
+	BranchTime string `json:"branchTime,omitempty"`
 }
 
 // WeaviateStats specifies the information specific to the "Weaviate" driver.

@@ -138,6 +138,8 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        lastIncrementalBackup:
+                          type: string
                         lastLogRetentionStats:
                           items:
                             properties:
@@ -248,15 +250,55 @@ spec:
                       type: array
                     oracleStats:
                       properties:
+                        backupStrategy:
+                          type: string
+                        chain:
+                          properties:
+                            closedBy:
+                              type: string
+                            controlFileHandle:
+                              type: string
+                            controlFileTag:
+                              type: string
+                            incarnations:
+                              items:
+                                properties:
+                                  branchTime:
+                                    type: string
+                                  incarnation:
+                                    type: string
+                                  resetlogsSCN:
+                                    type: string
+                                  resetlogsTime:
+                                    type: string
+                                type: object
+                              type: array
+                            logUntilSCN:
+                              type: string
+                            logUntilTime:
+                              type: string
+                            spfileHandle:
+                              type: string
+                            untilSCN:
+                              type: string
+                          type: object
+                        controlFileHandle:
+                          type: string
+                        dbUTCOffset:
+                          type: string
                         dbid:
                           type: string
                         incarnation:
                           type: string
                         pieceCount:
                           type: integer
+                        spfileHandle:
+                          type: string
                         tag:
                           type: string
                         untilSCN:
+                          type: string
+                        untilTime:
                           type: string
                       type: object
                     path:
