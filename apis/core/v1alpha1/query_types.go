@@ -124,6 +124,36 @@ type MSSQLServerQuery struct {
 	RowCount *MatchExpression `json:"rowCount,omitempty"`
 }
 
+// ClickHouseQuery specifies query for ClickHouse database
+type ClickHouseQuery struct {
+	// Database refers to the database name being checked for existence
+	Database string `json:"database,omitempty"`
+
+	// Table refers to the table name being checked for existence in specified Database
+	// +optional
+	Table string `json:"table,omitempty"`
+
+	// RowCount represents the number of row to be checked in the specified Table
+	// +optional
+	RowCount *MatchExpression `json:"rowCount,omitempty"`
+}
+
+// MilvusQuery specifies query for Milvus database
+type MilvusQuery struct {
+	// Database refers to the database name being checked for existence.
+	// If it is not set, the "default" database is used.
+	// +optional
+	Database string `json:"database,omitempty"`
+
+	// Collection refers to the collection name being checked for existence in specified Database
+	// +optional
+	Collection string `json:"collection,omitempty"`
+
+	// RowCount represents the number of entities to be checked in the specified Collection
+	// +optional
+	RowCount *MatchExpression `json:"rowCount,omitempty"`
+}
+
 type MatchExpression struct {
 	// Operator represents the operation that will be done on the given Value
 	Operator Operator `json:"operator,omitempty"`
